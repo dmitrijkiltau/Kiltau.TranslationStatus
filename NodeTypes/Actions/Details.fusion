@@ -1,0 +1,8 @@
+##
+# Loaded into the row of a page
+#
+Kiltau.TranslationStatus.TranslationStatusController.details = Neos.Fusion:Component {
+  renderer = afx`
+    <Kiltau.TranslationStatus:Component.Details details={details}/>
+  `
+}

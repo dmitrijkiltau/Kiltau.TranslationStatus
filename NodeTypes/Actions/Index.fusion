@@ -1,0 +1,40 @@
+Kiltau.TranslationStatus.TranslationStatusController.index = Neos.Fusion:Component {
+  i18n = ${I18n.id('').source('Main').package('Kiltau.TranslationStatus')}
+
+  renderer = afx`
+    <Neos.Workspace.Ui:Component.HTMXConfig/>
+    <Neos.Workspace.Ui:Component.Indicator/>
+    <section id="translation-module-content" hx-indicator="#indicator">
+      <main class="neos-content neos-container-fluid">
+        <div class="translation-layout">
+          <button type="button" class="neos-button translation-sidebar-toggle" aria-expanded="false" aria-controls="translation-sidebar">
+            <Neos.Workspace.Ui:Component.Icon icon="filter"/>
+            {props.i18n.id('filter.label').translate()}
+          </button>
+          <aside id="translation-sidebar" class="translation-sidebar">
+            <Kiltau.TranslationStatus:Component.Filter
+              status={status}
+              statuses={statuses}
+              openCount={openCount}
+              upToDateCount={upToDateCount}
+              pageCount={pageCount}
+              dimension={dimension}
+              languages={languages}
+            />
+          </aside>
+          <div id="translation-results" class="translation-main">
+            <ul @if={Array.length(pages) > 0} class="translation-pages">
+              <Neos.Fusion:Loop items={pages} itemName="page">
+                <Kiltau.TranslationStatus:Component.ContextPage @if={page.isContext} page={page}/>
+                <Kiltau.TranslationStatus:Component.Page @if={!page.isContext} page={page}/>
+              </Neos.Fusion:Loop>
+            </ul>
+            <p @if={Array.length(pages) == 0} class="translation-empty" role="status">
+              {props.i18n.id(status || dimension ? 'list.emptyFiltered' : 'list.empty').translate()}
+            </p>
+          </div>
+        </div>
+      </main>
+    </section>
+  `
+}

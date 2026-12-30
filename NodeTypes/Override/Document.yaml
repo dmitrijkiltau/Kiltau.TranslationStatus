@@ -1,0 +1,7 @@
+# Most sites keep the URL of a page in every language, so it would show up as untranslated on nearly every page
+'Neos.Neos:Document':
+  properties:
+    uriPathSegment:
+      options:
+        translationStatus:
+          translate: false

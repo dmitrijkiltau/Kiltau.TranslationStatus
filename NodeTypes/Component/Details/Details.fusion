@@ -1,0 +1,42 @@
+##
+# The findings of one page, in the order of the page
+#
+prototype(Kiltau.TranslationStatus:Component.Details) < prototype(Neos.Fusion:Component) {
+  details = null
+
+  @private.i18n = ${I18n.id('').source('Main').package('Kiltau.TranslationStatus')}
+
+  renderer = afx`
+    <table @if={Array.length(props.details.rows) > 0} class="translation-findings">
+      <thead>
+        <tr>
+          <th></th>
+          <th>{String.htmlSpecialChars(props.details.sourceLanguage)}</th>
+          <th>{String.htmlSpecialChars(props.details.language)}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <Neos.Fusion:Loop items={props.details.rows} itemName="row">
+          <Kiltau.TranslationStatus:Component.Finding
+            row={row}
+            sourceLanguage={props.details.sourceLanguage}
+            language={props.details.language}
+          />
+        </Neos.Fusion:Loop>
+      </tbody>
+    </table>
+    <p @if={props.details.isMissing} class="translation-empty">
+      {String.htmlSpecialChars(private.i18n.id('page.missing').arguments([props.details.language]).translate())}
+    </p>
+    <p @if={props.details.isUpToDate} class="translation-empty">{private.i18n.id('page.upToDate').translate()}</p>
+    <div @if={props.details.confirmArguments} class="translation-more">
+      <Kiltau.TranslationStatus:Component.ConfirmButton
+        label={private.i18n.id('confirm.all').translate()}
+        title={private.i18n.id('confirm.allTitle').translate()}
+        question={private.i18n.id('confirm.pageQuestion').translate()}
+        arguments={props.details.confirmArguments}
+      />
+    </div>
+  `
+}

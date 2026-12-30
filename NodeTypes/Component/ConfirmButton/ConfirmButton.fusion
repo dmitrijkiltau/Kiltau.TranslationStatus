@@ -1,0 +1,33 @@
+##
+# Marks translations as up to date and reloads the details of the page
+#
+prototype(Kiltau.TranslationStatus:Component.ConfirmButton) < prototype(Neos.Fusion:Component) {
+  label = ''
+  title = ''
+  /// asked before, NULL to mark without asking
+  question = null
+  arguments = null
+
+  @private {
+    confirmUri = Neos.Fusion:ActionUri {
+      action = 'confirm'
+      format = 'htmx'
+      arguments = ${props.arguments}
+    }
+    csrfHeaders = ${Json.stringify({'X-Flow-Csrftoken': Security.csrfToken()})}
+  }
+
+  renderer = afx`
+    <Neos.Workspace.Ui:Component.Button
+      label={props.label}
+      icon="check"
+      attributes.title={props.title}
+      attributes.hx-post={private.confirmUri}
+      attributes.hx-headers={private.csrfHeaders}
+      attributes.hx-confirm={props.question}
+      attributes.hx-target="closest .translation-details"
+      attributes.hx-swap="innerHTML"
+      attributes.hx-disabled-elt="this"
+    />
+  `
+}

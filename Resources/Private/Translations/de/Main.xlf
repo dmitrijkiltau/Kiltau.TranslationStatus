@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file original="" product-name="Kiltau.TranslationStatus" source-language="en" target-language="de" datatype="plaintext">
+    <body>
+      <trans-unit id="module.label" xml:space="preserve">
+        <source>Translation status</source>
+        <target>Übersetzungsstatus</target>
+      </trans-unit>
+
+      <trans-unit id="module.description" xml:space="preserve">
+        <source>Shows which translations are missing, outdated or untranslated</source>
+        <target>Zeigt, welche Übersetzungen fehlen, veraltet oder nicht übersetzt sind</target>
+      </trans-unit>
+
+      <trans-unit id="filter.label" xml:space="preserve">
+        <source>Filter</source>
+        <target>Filter</target>
+      </trans-unit>
+
+      <trans-unit id="filter.status" xml:space="preserve">
+        <source>Status</source>
+        <target>Status</target>
+      </trans-unit>
+
+      <trans-unit id="filter.status.all" xml:space="preserve">
+        <source>All</source>
+        <target>Alle</target>
+      </trans-unit>
+
+      <trans-unit id="filter.language" xml:space="preserve">
+        <source>Language</source>
+        <target>Sprache</target>
+      </trans-unit>
+
+      <trans-unit id="filter.language.all" xml:space="preserve">
+        <source>All</source>
+        <target>Alle</target>
+      </trans-unit>
+
+      <trans-unit id="status.missingPage" xml:space="preserve">
+        <source>Missing page</source>
+        <target>Fehlende Seite</target>
+      </trans-unit>
+
+      <trans-unit id="status.missingElement" xml:space="preserve">
+        <source>Missing element</source>
+        <target>Fehlendes Element</target>
+      </trans-unit>
+
+      <trans-unit id="status.outdated" xml:space="preserve">
+        <source>Outdated</source>
+        <target>Veraltet</target>
+      </trans-unit>
+
+      <trans-unit id="status.untranslated" xml:space="preserve">
+        <source>Untranslated</source>
+        <target>Nicht übersetzt</target>
+      </trans-unit>
+
+      <trans-unit id="list.empty" xml:space="preserve">
+        <source>All translations are up to date.</source>
+        <target>Alle Übersetzungen sind aktuell.</target>
+      </trans-unit>
+
+      <trans-unit id="list.emptyFiltered" xml:space="preserve">
+        <source>Nothing matches these filters.</source>
+        <target>Nichts entspricht diesen Filtern.</target>
+      </trans-unit>
+
+      <trans-unit id="list.toggle" xml:space="preserve">
+        <source>Show details</source>
+        <target>Details anzeigen</target>
+      </trans-unit>
+
+      <trans-unit id="page.open" xml:space="preserve">
+        <source>Open in editor</source>
+        <target>Im Editor öffnen</target>
+      </trans-unit>
+
+      <trans-unit id="page.openSource" xml:space="preserve">
+        <source>Open the source page in the editor</source>
+        <target>Ausgangsseite im Editor öffnen</target>
+      </trans-unit>
+
+      <trans-unit id="page.missing" xml:space="preserve">
+        <source>This page has no version in {0}.</source>
+        <target>Diese Seite hat keine Version in {0}.</target>
+      </trans-unit>
+
+      <trans-unit id="page.upToDate" xml:space="preserve">
+        <source>Everything on this page is up to date.</source>
+        <target>Alles auf dieser Seite ist aktuell.</target>
+      </trans-unit>
+
+      <trans-unit id="details.empty" xml:space="preserve">
+        <source>(empty)</source>
+        <target>(leer)</target>
+      </trans-unit>
+
+      <trans-unit id="details.formattingOnly" xml:space="preserve">
+        <source>Only the formatting has changed.</source>
+        <target>Nur die Formatierung hat sich geändert.</target>
+      </trans-unit>
+
+      <trans-unit id="confirm.pageQuestion" xml:space="preserve">
+        <source>Mark everything listed for this page as up to date?</source>
+        <target>Alles, was für diese Seite aufgeführt ist, als aktuell markieren?</target>
+      </trans-unit>
+
+      <trans-unit id="confirm.done" xml:space="preserve">
+        <source>Marked as up to date.</source>
+        <target>Als aktuell markiert.</target>
+      </trans-unit>
+
+      <trans-unit id="confirm.changed" xml:space="preserve">
+        <source>The source text has changed in the meantime. Please check it again.</source>
+        <target>Der Ausgangstext hat sich inzwischen geändert. Bitte prüfen Sie ihn erneut.</target>
+      </trans-unit>
+
+      <trans-unit id="confirm.denied" xml:space="preserve">
+        <source>There is nothing here you can mark as up to date.</source>
+        <target>Hier gibt es nichts, was Sie als aktuell markieren können.</target>
+      </trans-unit>
+
+      <trans-unit id="filter.progress" xml:space="preserve">
+        <source>{0} of {1} pages are up to date.</source>
+        <target>{0} von {1} Seiten sind aktuell.</target>
+      </trans-unit>
+
+      <trans-unit id="count.missingPage" xml:space="preserve">
+        <source>Missing page</source>
+        <target>Fehlende Seite</target>
+      </trans-unit>
+
+      <trans-unit id="count.missingElement" xml:space="preserve">
+        <source>{0} missing</source>
+        <target>{0} fehlen</target>
+      </trans-unit>
+
+      <trans-unit id="count.outdated" xml:space="preserve">
+        <source>{0} outdated</source>
+        <target>{0} veraltet</target>
+      </trans-unit>
+
+      <trans-unit id="count.untranslated" xml:space="preserve">
+        <source>{0} untranslated</source>
+        <target>{0} nicht übersetzt</target>
+      </trans-unit>
+
+      <trans-unit id="count.upToDate" xml:space="preserve">
+        <source>Up to date</source>
+        <target>Aktuell</target>
+      </trans-unit>
+
+      <trans-unit id="details.before" xml:space="preserve">
+        <source>Before:</source>
+        <target>Vorher:</target>
+      </trans-unit>
+
+      <trans-unit id="details.same" xml:space="preserve">
+        <source>Same as {0}</source>
+        <target>Gleich wie {0}</target>
+      </trans-unit>
+
+      <trans-unit id="details.missing" xml:space="preserve">
+        <source>Not in {0}</source>
+        <target>Nicht in {0}</target>
+      </trans-unit>
+
+      <trans-unit id="confirm.one" xml:space="preserve">
+        <source>Confirm</source>
+        <target>Bestätigen</target>
+      </trans-unit>
+
+      <trans-unit id="confirm.oneTitle" xml:space="preserve">
+        <source>Mark as up to date</source>
+        <target>Als aktuell markieren</target>
+      </trans-unit>
+
+      <trans-unit id="confirm.all" xml:space="preserve">
+        <source>Confirm all</source>
+        <target>Alle bestätigen</target>
+      </trans-unit>
+
+      <trans-unit id="confirm.allTitle" xml:space="preserve">
+        <source>Mark everything on this page as up to date</source>
+        <target>Alles auf dieser Seite als aktuell markieren</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

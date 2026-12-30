@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "scripts": {
+    "build": "esbuild Resources/Private/Styles/Main.css Resources/Private/Scripts/Main.js --bundle --minify --outbase=Resources/Private --outdir=Resources/Public --log-level=warning"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

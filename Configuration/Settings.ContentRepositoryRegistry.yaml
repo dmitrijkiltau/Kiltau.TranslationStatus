@@ -1,0 +1,11 @@
+Neos:
+  ContentRepositoryRegistry:
+    presets:
+      default:
+        projections:
+          'Kiltau.TranslationStatus:TranslationProjection':
+            factoryObjectName: Kiltau\TranslationStatus\Projection\TranslationProjectionFactory
+            options:
+              # the language dimension, and the language everything is translated from; changing it needs a replay
+              languageDimension: language
+              sourceLanguage: en

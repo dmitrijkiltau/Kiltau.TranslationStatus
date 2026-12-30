@@ -1,0 +1,71 @@
+##
+# A missing element, or a property whose translation needs attention
+#
+prototype(Kiltau.TranslationStatus:Component.Finding) < prototype(Neos.Fusion:Component) {
+  row = null
+  sourceLanguage = ''
+  language = ''
+
+  @private {
+    i18n = ${I18n.id('').source('Main').package('Kiltau.TranslationStatus')}
+    empty = ${'<span class="translation-subtle">' + I18n.translate('details.empty', null, [], 'Main', 'Kiltau.TranslationStatus') + '</span>'}
+    what = Neos.Fusion:Component {
+      row = ${props.row}
+      renderer = afx`
+        <th scope="row">
+          <Neos.Workspace.Ui:Component.Icon icon={props.row.icon}/>
+          <span>{String.htmlSpecialChars(props.row.label)}</span>
+          <span @if={props.row.typeLabel} class="translation-subtle">{String.htmlSpecialChars(props.row.typeLabel)}</span>
+        </th>
+      `
+    }
+  }
+
+  renderer = Neos.Fusion:Case {
+    missing {
+      condition = ${props.row.isMissing}
+      renderer = afx`
+        <tr class="translation-finding translation-finding--missingElement">
+          {private.what}
+          <td colspan="3" class="translation-status translation-status--missingElement">
+            {String.htmlSpecialChars(private.i18n.id('details.missing').arguments([props.language]).translate())}
+          </td>
+        </tr>
+      `
+    }
+
+    property {
+      condition = true
+      renderer = afx`
+        <tr class={'translation-finding translation-finding--' + props.row.status}>
+          {private.what}
+          <td data-label={String.htmlSpecialChars(props.sourceLanguage)}>
+            {props.row.source || private.empty}
+            <div @if={props.row.before != null} class="translation-before">
+              <span class="translation-status translation-status--outdated">{private.i18n.id('details.before').translate()}</span>
+              {' '}
+              {props.row.before || private.empty}
+            </div>
+            <div @if={props.row.isFormattingOnly} class="translation-status translation-status--outdated">
+              {private.i18n.id('details.formattingOnly').translate()}
+            </div>
+          </td>
+          <td data-label={String.htmlSpecialChars(props.language)}>
+            <span @if={props.row.target == null} class="translation-status translation-status--untranslated">
+              {String.htmlSpecialChars(private.i18n.id('details.same').arguments([props.sourceLanguage]).translate())}
+            </span>
+            {props.row.target == null ? '' : (props.row.target || private.empty)}
+          </td>
+          <td class="translation-findings__action">
+            <Kiltau.TranslationStatus:Component.ConfirmButton
+              @if={props.row.confirmArguments}
+              label={private.i18n.id('confirm.one').translate()}
+              title={private.i18n.id('confirm.oneTitle').translate()}
+              arguments={props.row.confirmArguments}
+            />
+          </td>
+        </tr>
+      `
+    }
+  }
+}

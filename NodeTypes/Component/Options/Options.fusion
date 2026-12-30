@@ -1,0 +1,23 @@
+##
+# One value to choose from a list
+#
+prototype(Kiltau.TranslationStatus:Component.Options) < prototype(Neos.Fusion:Component) {
+  name = ''
+  optionValue = ''
+  label = ''
+  /// shown beside the label, NULL to show none
+  count = null
+  isChecked = false
+
+  renderer = afx`
+    <li>
+      <label>
+        <input type="radio" name={props.name} value={props.optionValue} checked={props.isChecked}/>
+        <span class={'translation-choice' + (props.count == 0 ? ' translation-choice--empty' : '')}>
+          <span>{String.htmlSpecialChars(props.label)}</span>
+          <span @if={props.count != null} class="translation-subtle">{props.count}</span>
+        </span>
+      </label>
+    </li>
+  `
+}

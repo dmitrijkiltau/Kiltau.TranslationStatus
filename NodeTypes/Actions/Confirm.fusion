@@ -1,0 +1,14 @@
+##
+# Replaces the details of the page, and the counts in its row
+#
+Kiltau.TranslationStatus.TranslationStatusController.confirm = Neos.Fusion:Component {
+  i18n = ${I18n.id('').source('Main').package('Kiltau.TranslationStatus')}
+
+  renderer = afx`
+    <p class={'translation-result translation-result--' + result} role="status">
+      {props.i18n.id('confirm.' + result).translate()}
+    </p>
+    <Kiltau.TranslationStatus:Component.Details details={details}/>
+    <Kiltau.TranslationStatus:Component.Counts page={page} isOutOfBand={true}/>
+  `
+}

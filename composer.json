@@ -1,0 +1,32 @@
+{
+    "name": "kiltau/translation-status",
+    "type": "neos-package",
+    "description": "Backend module that shows which translations are missing, outdated or untranslated",
+    "authors": [
+        {
+            "name": "Dmitrij Kiltau",
+            "email": "dmitrij@kiltau.com"
+        }
+    ],
+    "license": "MIT",
+    "require": {
+        "neos/neos": "^9.2",
+        "neos/workspace-ui": "^9.2",
+        "neos/diff": "^9.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "Kiltau\\TranslationStatus\\": "Classes/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Kiltau\\TranslationStatus\\Tests\\": "Tests/"
+        }
+    },
+    "extra": {
+        "neos": {
+            "package-key": "Kiltau.TranslationStatus"
+        }
+    }
+}

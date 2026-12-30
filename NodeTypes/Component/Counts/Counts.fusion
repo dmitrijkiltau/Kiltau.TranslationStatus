@@ -1,0 +1,23 @@
+##
+# What a page is lacking, in words
+#
+prototype(Kiltau.TranslationStatus:Component.Counts) < prototype(Neos.Fusion:Component) {
+  page = null
+  /// replaces the counts of the row htmx is not looking at
+  isOutOfBand = false
+
+  @private.i18n = ${I18n.id('').source('Main').package('Kiltau.TranslationStatus')}
+
+  renderer = afx`
+    <span id={'translation-counts-' + props.page.id} class="translation-counts" hx-swap-oob={props.isOutOfBand ? 'true' : null}>
+      <Neos.Fusion:Loop items={props.page.counts} itemName="count">
+        <span class={'translation-status translation-status--' + count.status}>
+          {private.i18n.id('count.' + count.status).arguments([count.count]).translate()}
+        </span>
+      </Neos.Fusion:Loop>
+      <span @if={Array.length(props.page.counts) == 0} class="translation-status translation-status--upToDate">
+        {private.i18n.id('count.upToDate').translate()}
+      </span>
+    </span>
+  `
+}

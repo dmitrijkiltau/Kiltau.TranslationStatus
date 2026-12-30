@@ -1,0 +1,95 @@
+##
+# The filters in the sidebar
+#
+prototype(Kiltau.TranslationStatus:Component.Filter) < prototype(Neos.Fusion:Component) {
+  /// the chosen status, NULL for all
+  status = null
+  /// array{status: string, count: int}[] pages with such a finding
+  statuses = ${[]}
+  openCount = 0
+  upToDateCount = 0
+  pageCount = 0
+  /// the chosen dimension space point hash, NULL for all
+  dimension = null
+  /// array<string,string> labels by dimension space point hash
+  languages = ${{}}
+
+  @private {
+    i18n = ${I18n.id('').source('Main').package('Kiltau.TranslationStatus')}
+    indexUri = Neos.Fusion:ActionUri {
+      action = 'index'
+      format = 'html'
+    }
+  }
+
+  // the status filter reloads itself after something was marked as up to date
+  renderer = afx`
+    <form
+      class="translation-filter"
+      action={private.indexUri}
+      method="get"
+      aria-label={private.i18n.id('filter.label').translate()}
+      hx-get={private.indexUri}
+      hx-trigger="change, submit"
+      hx-target="#translation-results"
+      hx-select="#translation-results"
+      hx-swap="outerHTML"
+      hx-push-url="true"
+    >
+      <div
+        id="translation-status-filter"
+        hx-get={private.indexUri}
+        hx-trigger="translationConfirmed from:body"
+        hx-include="closest form"
+        hx-target="this"
+        hx-select="#translation-status-filter"
+        hx-swap="outerHTML"
+        hx-push-url="false"
+      >
+        <fieldset class="translation-facet">
+          <legend>{private.i18n.id('filter.status').translate()}</legend>
+          <ul>
+            <Kiltau.TranslationStatus:Component.Options
+              name="moduleArguments[status]"
+              optionValue=""
+              label={private.i18n.id('filter.status.all').translate()}
+              count={props.openCount}
+              isChecked={!props.status}
+            />
+            <Neos.Fusion:Loop items={props.statuses} itemName="option">
+              <Kiltau.TranslationStatus:Component.Options
+                name="moduleArguments[status]"
+                optionValue={option.status}
+                label={private.i18n.id('status.' + option.status).translate()}
+                count={option.count}
+                isChecked={option.status == props.status}
+              />
+            </Neos.Fusion:Loop>
+          </ul>
+        </fieldset>
+        <p class="translation-progress translation-subtle">
+          {private.i18n.id('filter.progress').arguments([props.upToDateCount, props.pageCount]).translate()}
+        </p>
+      </div>
+      <fieldset @if={Array.length(props.languages) > 1} class="translation-facet">
+        <legend>{private.i18n.id('filter.language').translate()}</legend>
+        <ul>
+          <Kiltau.TranslationStatus:Component.Options
+            name="moduleArguments[dimension]"
+            optionValue=""
+            label={private.i18n.id('filter.language.all').translate()}
+            isChecked={!props.dimension}
+          />
+          <Neos.Fusion:Loop items={props.languages} itemKey="hash" itemName="language">
+            <Kiltau.TranslationStatus:Component.Options
+              name="moduleArguments[dimension]"
+              optionValue={hash}
+              label={language}
+              isChecked={hash == props.dimension}
+            />
+          </Neos.Fusion:Loop>
+        </ul>
+      </fieldset>
+    </form>
+  `
+}

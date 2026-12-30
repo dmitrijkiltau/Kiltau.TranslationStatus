@@ -1,0 +1,8 @@
+Neos:
+  Flow:
+    persistence:
+      doctrine:
+        migrations:
+          # the table has no entity, doctrine:migrationgenerate would want to drop it
+          ignoredTables:
+            'kiltau_translationstatus_confirmation': true

@@ -1,0 +1,11 @@
+privilegeTargets:
+  'Neos\Neos\Security\Authorization\Privilege\ModulePrivilege':
+    'Kiltau.TranslationStatus:Backend.Module.Management.TranslationStatus':
+      label: General access to the translation status module
+      matcher: 'management/translationStatus'
+
+roles:
+  'Neos.Neos:AbstractEditor':
+    privileges:
+      - privilegeTarget: 'Kiltau.TranslationStatus:Backend.Module.Management.TranslationStatus'
+        permission: GRANT

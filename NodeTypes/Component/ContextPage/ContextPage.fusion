@@ -1,0 +1,12 @@
+##
+# A page without findings of its own, named so that the pages below it have their place in the tree
+#
+prototype(Kiltau.TranslationStatus:Component.ContextPage) < prototype(Neos.Fusion:Component) {
+  page = null
+
+  renderer = afx`
+    <li class="translation-page translation-page--context" style={'--depth: ' + props.page.depth}>
+      <Kiltau.TranslationStatus:Component.PageTitle page={props.page}/>
+    </li>
+  `
+}
