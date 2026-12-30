@@ -255,7 +255,7 @@
   }
 
   thead th:last-child {
-    width: 120px;
+    width: 160px;
   }
 
   th > .fas {
@@ -281,6 +281,11 @@
     font-size: 12px;
     line-height: 24px;
     white-space: nowrap;
+  }
+
+  .translation-findings__action a {
+    margin-right: var(--spacing-Quarter);
+    color: white;
   }
 
   ins {

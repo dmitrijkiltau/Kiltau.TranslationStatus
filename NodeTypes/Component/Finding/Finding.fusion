@@ -27,9 +27,10 @@ prototype(Kiltau.TranslationStatus:Component.Finding) < prototype(Neos.Fusion:Co
       renderer = afx`
         <tr class="translation-finding translation-finding--missingElement">
           {private.what}
-          <td colspan="3" class="translation-status translation-status--missingElement">
+          <td colspan="2" class="translation-status translation-status--missingElement">
             {String.htmlSpecialChars(private.i18n.id('details.missing').arguments([props.language]).translate())}
           </td>
+          <td class="translation-findings__action"><Kiltau.TranslationStatus:Component.OpenBlockButton row={props.row}/></td>
         </tr>
       `
     }
@@ -57,6 +58,7 @@ prototype(Kiltau.TranslationStatus:Component.Finding) < prototype(Neos.Fusion:Co
             {props.row.target == null ? '' : (props.row.target || private.empty)}
           </td>
           <td class="translation-findings__action">
+            <Kiltau.TranslationStatus:Component.OpenBlockButton row={props.row}/>
             <Kiltau.TranslationStatus:Component.ConfirmButton
               @if={props.row.confirmArguments}
               label={private.i18n.id('confirm.one').translate()}

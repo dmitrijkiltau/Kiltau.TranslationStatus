@@ -58,6 +58,14 @@
         <source>Show details</source>
       </trans-unit>
 
+      <trans-unit id="element.open" xml:space="preserve">
+        <source>Open this block in the editor</source>
+      </trans-unit>
+
+      <trans-unit id="element.openSource" xml:space="preserve">
+        <source>Open this block in the source language</source>
+      </trans-unit>
+
       <trans-unit id="page.open" xml:space="preserve">
         <source>Open in editor</source>
       </trans-unit>

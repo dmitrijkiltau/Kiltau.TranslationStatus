@@ -26,6 +26,10 @@ A translation counts as saved against the current source text when
 
 Hidden and deleted content is left out, as are deactivated sites and everything the user is not allowed to read. A missing page links to the page in the source language: switch the language there to create it.
 
+## Open in editor
+
+The button in the row of a page opens the page. A finding on a content block has its own button, which also selects the block and scrolls to it. For a missing element it opens the source language, where the block is. The Neos UI cannot select a block by itself, so the package adds a small plugin ([Plugin.js](Resources/Private/Scripts/Plugin.js)). If the block is not in your workspace, only the page opens.
+
 ## Which properties are compared
 
 String properties an editor writes inline or into a text field or text area. Properties with the scope `nodeAggregate` are the same in every language and left out. A property can decide for itself. The package excludes the URL path segment of documents this way, as most sites keep it in every language. To compare it as well:

@@ -10,6 +10,7 @@ use Kiltau\TranslationStatus\Domain\PropertyReport;
 use Kiltau\TranslationStatus\Domain\Status;
 use Kiltau\TranslationStatus\Projection\TranslationFinder;
 use Neos\ContentRepository\Core\ContentRepository;
+use Neos\ContentRepository\Core\DimensionSpace\DimensionSpacePoint;
 use Neos\ContentRepository\Core\Projection\ContentGraph\Node;
 use Neos\ContentRepository\Core\SharedModel\Node\NodeAddress;
 use Neos\ContentRepository\Core\SharedModel\Workspace\WorkspaceName;
@@ -91,12 +92,7 @@ class Presenter
             'language' => null,
             'isMissing' => $page->isMissing,
             'counts' => $counts,
-            'nodeAddress' => NodeAddress::create(
-                $contentRepository->id,
-                WorkspaceName::forLive(),
-                $editorDimension,
-                $page->document->aggregateId,
-            )->toJson(),
+            'nodeAddress' => $this->nodeAddress($contentRepository, $page, $editorDimension),
             'detailsArguments' => ['document' => $documentId, 'dimension' => $page->target->hash],
         ];
     }
@@ -136,9 +132,22 @@ class Presenter
         $nodeType = $contentRepository->getNodeTypeManager()->getNodeType($element->node->nodeTypeName);
         $typeLabel = $this->labels->nodeType($nodeType);
         $icon = $this->icon($contentRepository, $element->node);
+        $isDocument = $element->node->aggregateId->equals($page->document->aggregateId);
+        // the row of the page has its own button. A missing element can only be shown in the source language.
+        $editorArguments = $isDocument ? null : [
+            'node' => $this->nodeAddress(
+                $contentRepository,
+                $page,
+                $element->isMissing
+                    ? $contentRepository->projectionState(TranslationFinder::class)->source
+                    : $page->target,
+            ),
+            'block' => $element->node->aggregateId->value,
+        ];
         if ($element->isMissing) {
             $label = $this->labels->node($element->node);
             return [[
+                'editorArguments' => $editorArguments,
                 'isMissing' => true,
                 'icon' => $icon,
                 'label' => $label,
@@ -146,8 +155,7 @@ class Presenter
             ]];
         }
         $nodeAggregateId = $element->node->aggregateId->value;
-        $isDocument = $element->node->aggregateId->equals($page->document->aggregateId);
-        return array_map(function (PropertyReport $property) use ($page, $element, $nodeType, $typeLabel, $icon, $nodeAggregateId, $isDocument) {
+        return array_map(function (PropertyReport $property) use ($page, $element, $nodeType, $typeLabel, $icon, $nodeAggregateId, $isDocument, $editorArguments) {
             $label = $this->labels->property($nodeType, $property->name);
             $source = $this->valueRenderer->html($property->source);
             $before = null;
@@ -160,6 +168,7 @@ class Presenter
             }
             return [
                 'isMissing' => false,
+                'editorArguments' => $editorArguments,
                 'icon' => $icon,
                 'label' => $label,
                 // the icon stands for the page itself, and "Text" of a "Text" says nothing
@@ -179,6 +188,19 @@ class Presenter
                 ],
             ];
         }, $element->properties);
+    }
+
+    /**
+     * The editor can only be opened on a page
+     */
+    private function nodeAddress(ContentRepository $contentRepository, PageReport $page, DimensionSpacePoint $dimension): string
+    {
+        return NodeAddress::create(
+            $contentRepository->id,
+            WorkspaceName::forLive(),
+            $dimension,
+            $page->document->aggregateId,
+        )->toJson();
     }
 
     private function icon(ContentRepository $contentRepository, Node $node): string
