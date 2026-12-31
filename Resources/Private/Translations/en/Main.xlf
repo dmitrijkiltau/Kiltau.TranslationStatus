@@ -10,10 +10,6 @@
         <source>Shows which translations are missing, outdated or untranslated</source>
       </trans-unit>
 
-      <trans-unit id="filter.label" xml:space="preserve">
-        <source>Filter</source>
-      </trans-unit>
-
       <trans-unit id="filter.status" xml:space="preserve">
         <source>Status</source>
       </trans-unit>
@@ -27,7 +23,7 @@
       </trans-unit>
 
       <trans-unit id="filter.language.all" xml:space="preserve">
-        <source>All</source>
+        <source>All languages</source>
       </trans-unit>
 
       <trans-unit id="status.missingPage" xml:space="preserve">
@@ -54,20 +50,12 @@
         <source>Nothing matches these filters.</source>
       </trans-unit>
 
-      <trans-unit id="list.toggle" xml:space="preserve">
-        <source>Show details</source>
-      </trans-unit>
-
       <trans-unit id="element.open" xml:space="preserve">
         <source>Open this block in the editor</source>
       </trans-unit>
 
       <trans-unit id="element.openSource" xml:space="preserve">
         <source>Open this block in the source language</source>
-      </trans-unit>
-
-      <trans-unit id="page.open" xml:space="preserve">
-        <source>Open in editor</source>
       </trans-unit>
 
       <trans-unit id="page.openSource" xml:space="preserve">

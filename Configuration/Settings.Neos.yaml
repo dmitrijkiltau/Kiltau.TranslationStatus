@@ -10,13 +10,10 @@ Neos:
             icon: 'fas fa-language'
             mainStylesheet: 'Lite'
             additionalResources:
-              # htmx, its error messages and the shared module styles come with the workspace module
               javaScripts:
-                HtmxLibrary: 'resource://Neos.Workspace.Ui/Public/Scripts/htmx.min.js'
-                Module: 'resource://Neos.Workspace.Ui/Public/Scripts/Module.js'
-                TranslationStatus: 'resource://Kiltau.TranslationStatus/Public/Scripts/Main.js'
+                ModuleUi: 'resource://Kiltau.ModuleUi/Public/Scripts/Main.js'
               styleSheets:
-                Module: 'resource://Neos.Workspace.Ui/Public/Styles/Module.css'
+                ModuleUi: 'resource://Kiltau.ModuleUi/Public/Styles/Main.css'
                 TranslationStatus: 'resource://Kiltau.TranslationStatus/Public/Styles/Main.css'
 
     # selects the block of a finding when the page editor is opened from the module

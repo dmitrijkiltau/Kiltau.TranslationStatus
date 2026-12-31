@@ -7,25 +7,26 @@ prototype(Kiltau.TranslationStatus:Component.ConfirmButton) < prototype(Neos.Fus
   /// asked before, NULL to mark without asking
   question = null
   arguments = null
+  /// the one main action of the details, the others are as high as a line of text
+  isPrimary = false
 
-  @private {
-    confirmUri = Neos.Fusion:ActionUri {
-      action = 'confirm'
-      format = 'htmx'
-      arguments = ${props.arguments}
-    }
-    csrfHeaders = ${Json.stringify({'X-Flow-Csrftoken': Security.csrfToken()})}
+  @private.confirmUri = Neos.Fusion:ActionUri {
+    action = 'confirm'
+    format = 'htmx'
+    arguments = ${props.arguments}
   }
 
   renderer = afx`
-    <Neos.Workspace.Ui:Component.Button
+    <Kiltau.ModuleUi:Component.Button
       label={props.label}
       icon="check"
+      isPrimary={props.isPrimary}
+      isSmall={!props.isPrimary}
       attributes.title={props.title}
       attributes.hx-post={private.confirmUri}
-      attributes.hx-headers={private.csrfHeaders}
       attributes.hx-confirm={props.question}
-      attributes.hx-target="closest .translation-details"
+      attributes.data-confirm-label={props.question ? props.label : null}
+      attributes.hx-target="closest .ui-details"
       attributes.hx-swap="innerHTML"
       attributes.hx-disabled-elt="this"
     />

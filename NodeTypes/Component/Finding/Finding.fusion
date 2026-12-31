@@ -8,14 +8,14 @@ prototype(Kiltau.TranslationStatus:Component.Finding) < prototype(Neos.Fusion:Co
 
   @private {
     i18n = ${I18n.id('').source('Main').package('Kiltau.TranslationStatus')}
-    empty = ${'<span class="translation-subtle">' + I18n.translate('details.empty', null, [], 'Main', 'Kiltau.TranslationStatus') + '</span>'}
+    empty = ${'<span class="ui-subtle">' + I18n.translate('details.empty', null, [], 'Main', 'Kiltau.TranslationStatus') + '</span>'}
     what = Neos.Fusion:Component {
       row = ${props.row}
       renderer = afx`
         <th scope="row">
-          <Neos.Workspace.Ui:Component.Icon icon={props.row.icon}/>
+          <Kiltau.ModuleUi:Component.Icon icon={props.row.icon}/>
           <span>{String.htmlSpecialChars(props.row.label)}</span>
-          <span @if={props.row.typeLabel} class="translation-subtle">{String.htmlSpecialChars(props.row.typeLabel)}</span>
+          <span @if={props.row.typeLabel} class="ui-subtle">{String.htmlSpecialChars(props.row.typeLabel)}</span>
         </th>
       `
     }
@@ -27,10 +27,10 @@ prototype(Kiltau.TranslationStatus:Component.Finding) < prototype(Neos.Fusion:Co
       renderer = afx`
         <tr class="translation-finding translation-finding--missingElement">
           {private.what}
-          <td colspan="2" class="translation-status translation-status--missingElement">
-            {String.htmlSpecialChars(private.i18n.id('details.missing').arguments([props.language]).translate())}
+          <td colspan="2">
+            <Kiltau.ModuleUi:Component.Message text={private.i18n.id('details.missing').arguments([props.language]).translate()} tone="danger"/>
           </td>
-          <td class="translation-findings__action"><Kiltau.TranslationStatus:Component.OpenBlockButton row={props.row}/></td>
+          <td class="ui-table__actions"><Kiltau.TranslationStatus:Component.OpenBlockButton row={props.row}/></td>
         </tr>
       `
     }
@@ -43,21 +43,23 @@ prototype(Kiltau.TranslationStatus:Component.Finding) < prototype(Neos.Fusion:Co
           <td data-label={String.htmlSpecialChars(props.sourceLanguage)}>
             {props.row.source || private.empty}
             <div @if={props.row.before != null} class="translation-before">
-              <span class="translation-status translation-status--outdated">{private.i18n.id('details.before').translate()}</span>
+              <Kiltau.ModuleUi:Component.Message text={private.i18n.id('details.before').translate()} tone="warning"/>
               {' '}
               {props.row.before || private.empty}
             </div>
-            <div @if={props.row.isFormattingOnly} class="translation-status translation-status--outdated">
-              {private.i18n.id('details.formattingOnly').translate()}
+            <div @if={props.row.isFormattingOnly}>
+              <Kiltau.ModuleUi:Component.Message text={private.i18n.id('details.formattingOnly').translate()} tone="warning"/>
             </div>
           </td>
           <td data-label={String.htmlSpecialChars(props.language)}>
-            <span @if={props.row.target == null} class="translation-status translation-status--untranslated">
-              {String.htmlSpecialChars(private.i18n.id('details.same').arguments([props.sourceLanguage]).translate())}
-            </span>
+            <Kiltau.ModuleUi:Component.Message
+              @if={props.row.target == null}
+              text={private.i18n.id('details.same').arguments([props.sourceLanguage]).translate()}
+              tone="info"
+            />
             {props.row.target == null ? '' : (props.row.target || private.empty)}
           </td>
-          <td class="translation-findings__action">
+          <td class="ui-table__actions">
             <Kiltau.TranslationStatus:Component.OpenBlockButton row={props.row}/>
             <Kiltau.TranslationStatus:Component.ConfirmButton
               @if={props.row.confirmArguments}

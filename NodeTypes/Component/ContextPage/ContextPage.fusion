@@ -5,8 +5,8 @@ prototype(Kiltau.TranslationStatus:Component.ContextPage) < prototype(Neos.Fusio
   page = null
 
   renderer = afx`
-    <li class="translation-page translation-page--context" style={'--depth: ' + props.page.depth}>
+    <Kiltau.ModuleUi:Component.Row depth={props.page.depth} isContext={true}>
       <Kiltau.TranslationStatus:Component.PageTitle page={props.page}/>
-    </li>
+    </Kiltau.ModuleUi:Component.Row>
   `
 }

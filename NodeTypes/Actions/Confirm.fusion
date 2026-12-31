@@ -5,8 +5,11 @@ Kiltau.TranslationStatus.TranslationStatusController.confirm = Neos.Fusion:Compo
   i18n = ${I18n.id('').source('Main').package('Kiltau.TranslationStatus')}
 
   renderer = afx`
-    <p class={'translation-result translation-result--' + result} role="status">
-      {props.i18n.id('confirm.' + result).translate()}
+    <p>
+      <Kiltau.ModuleUi:Component.Message
+        text={props.i18n.id('confirm.' + result).translate()}
+        tone={result == 'done' ? 'success' : 'danger'}
+      />
     </p>
     <Kiltau.TranslationStatus:Component.Details details={details}/>
     <Kiltau.TranslationStatus:Component.Counts page={page} isOutOfBand={true}/>

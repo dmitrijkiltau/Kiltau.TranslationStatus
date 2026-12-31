@@ -12,11 +12,6 @@
         <target>Zeigt, welche Übersetzungen fehlen, veraltet oder nicht übersetzt sind</target>
       </trans-unit>
 
-      <trans-unit id="filter.label" xml:space="preserve">
-        <source>Filter</source>
-        <target>Filter</target>
-      </trans-unit>
-
       <trans-unit id="filter.status" xml:space="preserve">
         <source>Status</source>
         <target>Status</target>
@@ -33,8 +28,8 @@
       </trans-unit>
 
       <trans-unit id="filter.language.all" xml:space="preserve">
-        <source>All</source>
-        <target>Alle</target>
+        <source>All languages</source>
+        <target>Alle Sprachen</target>
       </trans-unit>
 
       <trans-unit id="status.missingPage" xml:space="preserve">
@@ -67,11 +62,6 @@
         <target>Nichts entspricht diesen Filtern.</target>
       </trans-unit>
 
-      <trans-unit id="list.toggle" xml:space="preserve">
-        <source>Show details</source>
-        <target>Details anzeigen</target>
-      </trans-unit>
-
       <trans-unit id="element.open" xml:space="preserve">
         <source>Open this block in the editor</source>
         <target>Diesen Block im Editor öffnen</target>
@@ -80,11 +70,6 @@
       <trans-unit id="element.openSource" xml:space="preserve">
         <source>Open this block in the source language</source>
         <target>Diesen Block in der Ausgangssprache öffnen</target>
-      </trans-unit>
-
-      <trans-unit id="page.open" xml:space="preserve">
-        <source>Open in editor</source>
-        <target>Im Editor öffnen</target>
       </trans-unit>
 
       <trans-unit id="page.openSource" xml:space="preserve">

@@ -11,7 +11,7 @@
     "license": "MIT",
     "require": {
         "neos/neos": "^9.2",
-        "neos/workspace-ui": "^9.2",
+        "kiltau/module-ui": "^1.1",
         "neos/diff": "^9.2"
     },
     "autoload": {

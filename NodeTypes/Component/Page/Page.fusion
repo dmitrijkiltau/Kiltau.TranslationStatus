@@ -5,7 +5,6 @@ prototype(Kiltau.TranslationStatus:Component.Page) < prototype(Neos.Fusion:Compo
   page = null
 
   @private {
-    i18n = ${I18n.id('').source('Main').package('Kiltau.TranslationStatus')}
     detailsId = ${'translation-details-' + props.page.id}
     detailsUri = Neos.Fusion:ActionUri {
       action = 'details'
@@ -19,36 +18,19 @@ prototype(Kiltau.TranslationStatus:Component.Page) < prototype(Neos.Fusion:Compo
       action = 'index'
       arguments.node = ${props.page.nodeAddress}
     }
-    openLabel = ${I18n.id(props.page.isMissing ? 'page.openSource' : 'page.open').source('Main').package('Kiltau.TranslationStatus').translate()}
+    openSource = ${I18n.translate('page.openSource', null, [], 'Main', 'Kiltau.TranslationStatus')}
   }
 
   renderer = afx`
-    <li class="translation-page" style={'--depth: ' + props.page.depth}>
-      <div class="translation-page__head">
-        <button
-          @if={!props.page.isMissing}
-          type="button"
-          class="translation-toggle"
-          title={private.i18n.id('list.toggle').translate()}
-          aria-expanded="false"
-          aria-controls={private.detailsId}
-          hx-get={private.detailsUri}
-          hx-target={'#' + private.detailsId}
-          hx-trigger="click once"
-        >
-          <Kiltau.TranslationStatus:Component.PageTitle page={props.page}/>
-          <Kiltau.TranslationStatus:Component.Counts page={props.page}/>
-          <Neos.Workspace.Ui:Component.Icon icon="chevron-down"/>
-        </button>
-        <div @if={props.page.isMissing} class="translation-toggle">
-          <Kiltau.TranslationStatus:Component.PageTitle page={props.page}/>
-          <Kiltau.TranslationStatus:Component.Counts page={props.page}/>
-        </div>
-        <a class="neos-button" href={private.backendUri} target="_blank" title={private.openLabel} aria-label={private.openLabel}>
-          <Neos.Workspace.Ui:Component.Icon icon="external-link-alt"/>
-        </a>
-      </div>
-      <div @if={!props.page.isMissing} id={private.detailsId} class="translation-details" hidden={true}></div>
-    </li>
+    <Kiltau.ModuleUi:Component.Row
+      depth={props.page.depth}
+      detailsId={props.page.isMissing ? null : private.detailsId}
+      detailsUri={private.detailsUri}
+      openUri={private.backendUri}
+      openLabel={props.page.isMissing ? private.openSource : null}
+    >
+      <Kiltau.TranslationStatus:Component.PageTitle page={props.page}/>
+      <Kiltau.TranslationStatus:Component.Counts page={props.page}/>
+    </Kiltau.ModuleUi:Component.Row>
   `
 }

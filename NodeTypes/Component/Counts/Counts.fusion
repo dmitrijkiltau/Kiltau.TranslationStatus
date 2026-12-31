@@ -9,15 +9,18 @@ prototype(Kiltau.TranslationStatus:Component.Counts) < prototype(Neos.Fusion:Com
   @private.i18n = ${I18n.id('').source('Main').package('Kiltau.TranslationStatus')}
 
   renderer = afx`
-    <span id={'translation-counts-' + props.page.id} class="translation-counts" hx-swap-oob={props.isOutOfBand ? 'true' : null}>
+    <span id={'translation-counts-' + props.page.id} class="ui-meta" hx-swap-oob={props.isOutOfBand ? 'true' : null}>
       <Neos.Fusion:Loop items={props.page.counts} itemName="count">
-        <span class={'translation-status translation-status--' + count.status}>
-          {private.i18n.id('count.' + count.status).arguments([count.count]).translate()}
-        </span>
+        <Kiltau.ModuleUi:Component.Status
+          label={private.i18n.id('count.' + count.status).arguments([count.count]).translate()}
+          tone={count.status == 'outdated' ? 'warning' : (count.status == 'untranslated' ? 'info' : 'danger')}
+        />
       </Neos.Fusion:Loop>
-      <span @if={Array.length(props.page.counts) == 0} class="translation-status translation-status--upToDate">
-        {private.i18n.id('count.upToDate').translate()}
-      </span>
+      <Kiltau.ModuleUi:Component.Status
+        @if={Array.length(props.page.counts) == 0}
+        label={private.i18n.id('count.upToDate').translate()}
+        tone="success"
+      />
     </span>
   `
 }

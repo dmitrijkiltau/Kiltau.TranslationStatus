@@ -7,7 +7,7 @@ prototype(Kiltau.TranslationStatus:Component.Details) < prototype(Neos.Fusion:Co
   @private.i18n = ${I18n.id('').source('Main').package('Kiltau.TranslationStatus')}
 
   renderer = afx`
-    <table @if={Array.length(props.details.rows) > 0} class="translation-findings">
+    <table @if={Array.length(props.details.rows) > 0} class="ui-table translation-findings">
       <thead>
         <tr>
           <th></th>
@@ -26,15 +26,17 @@ prototype(Kiltau.TranslationStatus:Component.Details) < prototype(Neos.Fusion:Co
         </Neos.Fusion:Loop>
       </tbody>
     </table>
-    <p @if={props.details.isMissing} class="translation-empty">
-      {String.htmlSpecialChars(private.i18n.id('page.missing').arguments([props.details.language]).translate())}
-    </p>
-    <p @if={props.details.isUpToDate} class="translation-empty">{private.i18n.id('page.upToDate').translate()}</p>
+    <Kiltau.ModuleUi:Component.Empty
+      @if={props.details.isMissing}
+      text={String.htmlSpecialChars(private.i18n.id('page.missing').arguments([props.details.language]).translate())}
+    />
+    <Kiltau.ModuleUi:Component.Empty @if={props.details.isUpToDate} text={private.i18n.id('page.upToDate').translate()}/>
     <div @if={props.details.confirmArguments} class="translation-more">
       <Kiltau.TranslationStatus:Component.ConfirmButton
         label={private.i18n.id('confirm.all').translate()}
         title={private.i18n.id('confirm.allTitle').translate()}
         question={private.i18n.id('confirm.pageQuestion').translate()}
+        isPrimary={true}
         arguments={props.details.confirmArguments}
       />
     </div>

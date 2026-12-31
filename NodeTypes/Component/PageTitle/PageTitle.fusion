@@ -2,10 +2,10 @@ prototype(Kiltau.TranslationStatus:Component.PageTitle) < prototype(Neos.Fusion:
   page = null
 
   renderer = afx`
-    <span class="translation-page__title">
-      <Neos.Workspace.Ui:Component.Icon icon={props.page.icon}/>
+    <span class="ui-title">
+      <Kiltau.ModuleUi:Component.Icon icon={props.page.icon}/>
       <span>{String.htmlSpecialChars(props.page.label)}</span>
-      <span @if={props.page.language} class="neos-label">{String.htmlSpecialChars(props.page.language)}</span>
+      <Kiltau.ModuleUi:Component.Badge @if={props.page.language} label={props.page.language}/>
     </span>
   `
 }

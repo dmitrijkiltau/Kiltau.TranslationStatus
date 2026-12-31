@@ -19,8 +19,14 @@ prototype(Kiltau.TranslationStatus:Component.OpenBlockButton) < prototype(Neos.F
   }
 
   renderer = afx`
-    <a @if={private.uri} class="neos-button" href={private.uri} target="_blank" title={private.title} aria-label={private.title}>
-      <Neos.Workspace.Ui:Component.Icon icon="external-link-alt"/>
-    </a>
+    <Kiltau.ModuleUi:Component.Button
+      @if={private.uri}
+      href={private.uri}
+      label={private.title}
+      icon="external-link-alt"
+      isSmall={true}
+      isIconOnly={true}
+      attributes.target="_blank"
+    />
   `
 }
