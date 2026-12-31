@@ -6,6 +6,8 @@ It adds *Management → Translation status* to the backend. The module never cha
 
 The pages that need attention are listed as a tree, like the document tree of the editor, with the number of findings per status. An opened page shows one line for each missing element and each text: the source, what it was before if it has changed, and the translation. The filter counts the pages per status.
 
+![The page tree with the status filter on the left and one page opened, showing an outdated, an untranslated and a missing text](Documentation/translation-status.png)
+
 ## How it works
 
 For every translated text the module records the source text the translation was last saved against. If the source text differs from that, the translation is outdated. Texts are compared, not dates, so a change that is taken back flags nothing.
