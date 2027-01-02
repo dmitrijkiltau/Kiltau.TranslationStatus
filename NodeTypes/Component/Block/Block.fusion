@@ -1,0 +1,36 @@
+##
+# One block, named together with what is inside it
+#
+prototype(Kiltau.TranslationStatus:Component.Block) < prototype(Neos.Fusion:Component) {
+  block = null
+  language = ''
+
+  @private.i18n = ${I18n.id('').source('Main').package('Kiltau.TranslationStatus')}
+
+  renderer = afx`
+    <tr>
+      <th scope="row">
+        <Kiltau.ModuleUi:Component.Icon icon={props.block.icon}/>
+        <span>{String.htmlSpecialChars(props.block.label)}</span>
+        <span @if={props.block.typeLabel} class="ui-subtle">{String.htmlSpecialChars(props.block.typeLabel)}</span>
+      </th>
+      <td>
+        <span @if={props.block.names} class="ui-subtle">{String.htmlSpecialChars(props.block.names)}</span>
+        <span @if={!props.block.names && props.block.insideCount > 0} class="ui-subtle">
+          {private.i18n.id('details.insideCount').arguments([props.block.insideCount]).translate()}
+        </span>
+        <div @if={props.block.isAdded}>
+          <Kiltau.ModuleUi:Component.Message text={private.i18n.id('details.added').translate()} tone="warning"/>
+        </div>
+      </td>
+      <td class="ui-table__actions">
+        <Kiltau.TranslationStatus:Component.OpenBlockButton row={props.block}/>
+        <Kiltau.TranslationStatus:Component.AddButton
+          @if={props.block.addArguments}
+          language={props.language}
+          arguments={props.block.addArguments}
+        />
+      </td>
+    </tr>
+  `
+}

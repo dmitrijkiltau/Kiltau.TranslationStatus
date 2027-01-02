@@ -18,6 +18,8 @@ final readonly class PageReport
      * @param Node $document in the source language
      * @param list<Node> $ancestors the documents above, the site first
      * @param list<ElementReport> $elements
+     * @param list<Block> $translationOnly elements in the target language the source does not have. No findings, as
+     *                                     that can be intended.
      */
     public function __construct(
         public Node $document,
@@ -25,12 +27,42 @@ final readonly class PageReport
         public DimensionSpacePoint $target,
         public bool $isMissing,
         public array $elements,
+        public array $translationOnly = [],
     ) {
+    }
+
+    /**
+     * @param list<Block> $translationOnly
+     */
+    public function withTranslationOnly(array $translationOnly): self
+    {
+        return new self($this->document, $this->ancestors, $this->target, $this->isMissing, $this->elements, $translationOnly);
     }
 
     public function isUpToDate(): bool
     {
         return !$this->isMissing && $this->elements === [];
+    }
+
+    /**
+     * The missing elements, what is inside a missing one together with it
+     *
+     * @return list<array{element: ElementReport, inside: list<Node>}>
+     */
+    public function missingBlocks(): array
+    {
+        $blocks = [];
+        foreach ($this->elements as $element) {
+            if (!$element->isMissing) {
+                continue;
+            }
+            if ($element->within === null) {
+                $blocks[$element->node->aggregateId->value] = ['element' => $element, 'inside' => []];
+            } else {
+                $blocks[$element->within]['inside'][] = $element->node;
+            }
+        }
+        return array_values($blocks);
     }
 
     /**
@@ -41,7 +73,7 @@ final readonly class PageReport
         $counts = [];
         $statuses = $this->isMissing ? [Status::MissingPage] : [];
         foreach ($this->elements as $element) {
-            if ($element->isMissing) {
+            if ($element->isMissing && $element->within === null) {
                 $statuses[] = Status::MissingElement;
             }
             foreach ($element->properties as $property) {

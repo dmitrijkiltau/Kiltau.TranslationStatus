@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kiltau\TranslationStatus\Service;
 
+use Kiltau\TranslationStatus\Domain\Block;
 use Kiltau\TranslationStatus\Domain\ElementReport;
 use Kiltau\TranslationStatus\Domain\PageReport;
 use Kiltau\TranslationStatus\Domain\PropertyReport;
@@ -93,7 +94,7 @@ class TranslationScanner
     }
 
     /**
-     * One page, without the pages below it
+     * One page, without the pages below it, also with the elements only the translation has
      *
      * @return PageReport|null NULL if it cannot be shown, up to date pages are returned as well
      */
@@ -112,10 +113,60 @@ class TranslationScanner
         }
         $pages = [];
         $this->collectPages($contentRepository, $subtree, $ancestors, false, $pages);
-        return $this->compare($contentRepository, $target, $pages)[0] ?? null;
+        $report = $this->compare($contentRepository, $target, $pages)[0] ?? null;
+        return $report === null || $report->isMissing
+            ? $report
+            : $report->withTranslationOnly($this->translationOnly($contentRepository, $target, $documentId));
+    }
+
+    /**
+     * @return list<Block> in the order of the page, without hidden ones and what the user may not read
+     */
+    private function translationOnly(ContentRepository $contentRepository, DimensionSpacePoint $target, NodeAggregateId $documentId): array
+    {
+        $subtree = $this->subgraph($contentRepository, $target)->findSubtree($documentId, FindSubtreeFilter::create());
+        if ($subtree === null) {
+            return [];
+        }
+        $pages = [];
+        $this->collectPages($contentRepository, $subtree, [], false, $pages);
+        $nodes = array_slice($pages[0]['nodes'], 1);
+        if ($nodes === []) {
+            return [];
+        }
+        // without constraints, as an element that is hidden in the source language still exists there
+        $inSource = $contentRepository->getContentGraph(WorkspaceName::forLive())
+            ->getSubgraph($contentRepository->projectionState(TranslationFinder::class)->source, VisibilityConstraints::createEmpty())
+            ->findNodesByIds(NodeAggregateIds::fromArray(array_map(static fn (Node $node) => $node->aggregateId->value, $nodes)));
+        $known = [];
+        foreach ($inSource as $node) {
+            $known[$node->aggregateId->value] = true;
+        }
+        $blocks = [];
+        // by node id the id of the block it is in, parents come first
+        $blockIds = [];
+        foreach ($nodes as $node) {
+            $id = $node->aggregateId->value;
+            if (isset($known[$id]) || $node->classification->isTethered()) {
+                continue;
+            }
+            $blockId = $blockIds[$pages[0]['parents'][$id] ?? ''] ?? $id;
+            $blockIds[$id] = $blockId;
+            if ($blockId === $id) {
+                $blocks[$id] = ['node' => $node, 'inside' => []];
+            } else {
+                $blocks[$blockId]['inside'][] = $node;
+            }
+        }
+        return array_values(array_map(static fn (array $block) => new Block($block['node'], $block['inside']), $blocks));
     }
 
     private function sourceSubgraph(ContentRepository $contentRepository): ContentSubgraphInterface
+    {
+        return $this->subgraph($contentRepository, $contentRepository->projectionState(TranslationFinder::class)->source);
+    }
+
+    private function subgraph(ContentRepository $contentRepository, DimensionSpacePoint $dimensionSpacePoint): ContentSubgraphInterface
     {
         // hidden, deleted and protected nodes are left out, together with everything below them
         $constraints = $this->authorizationService
@@ -123,18 +174,19 @@ class TranslationScanner
             ->merge(NeosVisibilityConstraints::excludeDisabled());
         // denies access if the user may not read the live workspace
         return $contentRepository->getContentGraph(WorkspaceName::forLive())
-            ->getSubgraph($contentRepository->projectionState(TranslationFinder::class)->source, $constraints);
+            ->getSubgraph($dimensionSpacePoint, $constraints);
     }
 
     /**
      * @param list<Node> $ancestors
-     * @param list<array{ancestors: list<Node>, nodes: list<Node>}> $pages the document is the first node of each page
+     * @param list<array{ancestors: list<Node>, nodes: list<Node>, parents: array<string,string>}> $pages the document is
+     *        the first node of each page, parents are the ids of the parents by node id
      */
     private function collectPages(ContentRepository $contentRepository, Subtree $subtree, array $ancestors, bool $includeSubpages, array &$pages): void
     {
         $document = $subtree->node;
         $index = count($pages);
-        $pages[$index] = ['ancestors' => $ancestors, 'nodes' => []];
+        $pages[$index] = ['ancestors' => $ancestors, 'nodes' => [], 'parents' => []];
 
         $queue = [$subtree];
         $documents = [];
@@ -146,6 +198,7 @@ class TranslationScanner
                 if ($this->isDocument($contentRepository, $child->node)) {
                     $documents[] = $child;
                 } else {
+                    $pages[$index]['parents'][$child->node->aggregateId->value] = $current->node->aggregateId->value;
                     $children[] = $child;
                 }
             }
@@ -161,7 +214,7 @@ class TranslationScanner
     }
 
     /**
-     * @param list<array{ancestors: list<Node>, nodes: list<Node>}> $pages
+     * @param list<array{ancestors: list<Node>, nodes: list<Node>, parents: array<string,string>}> $pages
      * @return list<PageReport> without pages whose translation is hidden, deleted or not readable
      */
     private function compare(ContentRepository $contentRepository, DimensionSpacePoint $target, array $pages): array
@@ -199,12 +252,19 @@ class TranslationScanner
                 $reports[] = new PageReport($document, $page['ancestors'], $target, true, []);
                 continue;
             }
+            // by node id of the missing elements, the id of the outermost one they are in
+            $missing = [];
             foreach ($page['nodes'] as $index => $node) {
                 $id = $node->aggregateId->value;
                 $translation = $translations[$id] ?? null;
                 if ($translation === null) {
                     if (StatusRules::ofNodeWithoutVariant(false, $node->classification->isTethered()) !== null) {
-                        $elements[] = new ElementReport($node, true, []);
+                        $parentId = $page['parents'][$id] ?? '';
+                        $within = $missing[$parentId] ?? null;
+                        $missing[$id] = $within ?? $id;
+                        $parent = $translations[$parentId] ?? null;
+                        $isAddable = $parent !== null && $this->authorizationService->getNodePermissions($parent, $roles)->edit;
+                        $elements[] = new ElementReport($node, true, [], isAddable: $isAddable, within: $within);
                     }
                     continue;
                 }

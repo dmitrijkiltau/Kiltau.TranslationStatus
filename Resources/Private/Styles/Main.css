@@ -51,6 +51,46 @@
   }
 }
 
+/* blocks have no values to compare, so they are a plain list under a heading of their own */
+.neos.neos-module .translation-blocks {
+  margin: var(--spacing-Half) 0 var(--spacing-Full);
+
+  h3 {
+    margin: 0 0 var(--spacing-Quarter);
+    font-size: 12px;
+    line-height: 1.5;
+    text-transform: uppercase;
+  }
+
+  .ui-table {
+    table-layout: fixed;
+  }
+
+  /* wide enough for a text that is its own label */
+  th {
+    width: 40%;
+  }
+
+  .ui-table__actions {
+    width: 160px;
+  }
+
+  th > .fas {
+    width: 16px;
+    margin-right: var(--spacing-Half);
+    color: var(--textSubtleLight);
+  }
+
+  th > .ui-subtle {
+    margin-left: var(--spacing-Half);
+    font-size: 12px;
+  }
+
+  .ui-message {
+    margin: 0;
+  }
+}
+
 .translation-before {
   margin-top: var(--spacing-Quarter);
   color: var(--textSubtleLight);

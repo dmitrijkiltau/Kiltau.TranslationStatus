@@ -126,10 +126,6 @@
         <source>Same as {0}</source>
       </trans-unit>
 
-      <trans-unit id="details.missing" xml:space="preserve">
-        <source>Not in {0}</source>
-      </trans-unit>
-
       <trans-unit id="confirm.one" xml:space="preserve">
         <source>Confirm</source>
       </trans-unit>
@@ -144,6 +140,50 @@
 
       <trans-unit id="confirm.allTitle" xml:space="preserve">
         <source>Mark everything on this page as up to date</source>
+      </trans-unit>
+
+      <trans-unit id="add.one" xml:space="preserve">
+        <source>Add</source>
+      </trans-unit>
+
+      <trans-unit id="add.oneTitle" xml:space="preserve">
+        <source>Add to {0}, with everything inside it</source>
+      </trans-unit>
+
+      <trans-unit id="add.done" xml:space="preserve">
+        <source>Added to your workspace. Publish it to finish.</source>
+      </trans-unit>
+
+      <trans-unit id="add.denied" xml:space="preserve">
+        <source>You cannot add this element.</source>
+      </trans-unit>
+
+      <trans-unit id="add.outdated" xml:space="preserve">
+        <source>Your workspace does not have this element yet. Publish or discard your changes, update the workspace and try again.</source>
+      </trans-unit>
+
+      <trans-unit id="add.removed" xml:space="preserve">
+        <source>This element is deleted in your workspace. Publish or discard that first.</source>
+      </trans-unit>
+
+      <trans-unit id="add.failed" xml:space="preserve">
+        <source>Not everything could be added. Check the page in the editor before you publish.</source>
+      </trans-unit>
+
+      <trans-unit id="details.missingHeading" xml:space="preserve">
+        <source>Missing in {0}</source>
+      </trans-unit>
+
+      <trans-unit id="details.translationOnlyHeading" xml:space="preserve">
+        <source>No {0} counterpart</source>
+      </trans-unit>
+
+      <trans-unit id="details.added" xml:space="preserve">
+        <source>Added, not published yet</source>
+      </trans-unit>
+
+      <trans-unit id="details.insideCount" xml:space="preserve">
+        <source>Elements inside: {0}</source>
       </trans-unit>
     </body>
   </file>

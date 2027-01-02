@@ -15,7 +15,7 @@ prototype(Kiltau.TranslationStatus:Component.OpenBlockButton) < prototype(Neos.F
       // read by the plugin of this package
       additionalParams.translationStatusBlock = ${props.row.editorArguments.block}
     }
-    title = ${I18n.translate(props.row.isMissing ? 'element.openSource' : 'element.open', null, [], 'Main', 'Kiltau.TranslationStatus')}
+    title = ${I18n.translate(props.row.isMissing && !props.row.isAdded ? 'element.openSource' : 'element.open', null, [], 'Main', 'Kiltau.TranslationStatus')}
   }
 
   renderer = afx`

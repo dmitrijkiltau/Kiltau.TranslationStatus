@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kiltau\TranslationStatus\Service;
 
+use Kiltau\TranslationStatus\Domain\Block;
 use Kiltau\TranslationStatus\Domain\ElementReport;
 use Kiltau\TranslationStatus\Domain\PageReport;
 use Kiltau\TranslationStatus\Domain\PropertyReport;
@@ -98,29 +99,104 @@ class Presenter
     }
 
     /**
-     * The findings of an opened page, one row for each missing element and each property
+     * The findings of an opened page: the missing blocks, the blocks only the translation has, and one row for each
+     * property that needs attention
      *
+     * @param array<string,true> $added ids of the missing elements the user has added in their workspace
      * @return array<string,mixed>
      */
-    public function details(ContentRepository $contentRepository, PageReport $page): array
+    public function details(ContentRepository $contentRepository, PageReport $page, array $added): array
     {
         $finder = $contentRepository->projectionState(TranslationFinder::class);
         $confirmable = $page->confirmable();
         $rows = [];
         foreach ($page->elements as $element) {
-            array_push($rows, ...$this->rows($contentRepository, $page, $element));
+            if (!$element->isMissing) {
+                array_push($rows, ...$this->rows($contentRepository, $page, $element));
+            }
         }
         return [
             'sourceLanguage' => $this->labels->language($contentRepository, $finder->source),
             'language' => $this->labels->language($contentRepository, $page->target),
             'isUpToDate' => $page->isUpToDate(),
             'isMissing' => $page->isMissing,
+            'missingBlocks' => array_map(
+                fn (array $block) => $this->missingBlock($contentRepository, $page, $block['element'], $block['inside'], $added),
+                $page->missingBlocks()
+            ),
+            'translationOnlyBlocks' => array_map(
+                fn (Block $block) => [
+                    ...$this->block($contentRepository, $block->node, $block->inside),
+                    'editorArguments' => $this->editorArguments($contentRepository, $page, $block->node, $page->target),
+                ],
+                $page->translationOnly
+            ),
             'rows' => $rows,
             'confirmArguments' => count($confirmable) < 2 ? null : [
                 'document' => $page->document->aggregateId->value,
                 'dimension' => $page->target->hash,
                 'seen' => PageReport::digest($confirmable),
             ],
+        ];
+    }
+
+    /**
+     * @param list<Node> $inside
+     * @param array<string,true> $added
+     * @return array<string,mixed>
+     */
+    private function missingBlock(
+        ContentRepository $contentRepository,
+        PageReport $page,
+        ElementReport $element,
+        array $inside,
+        array $added,
+    ): array {
+        $isAdded = isset($added[$element->node->aggregateId->value]);
+        return [
+            ...$this->block($contentRepository, $element->node, $inside),
+            'isMissing' => true,
+            'isAdded' => $isAdded,
+            // a missing element can only be shown in the source language, unless the user has added it
+            'editorArguments' => $this->editorArguments(
+                $contentRepository,
+                $page,
+                $element->node,
+                $isAdded ? $page->target : $contentRepository->projectionState(TranslationFinder::class)->source,
+            ),
+            'addArguments' => !$element->isAddable || $isAdded ? null : [
+                'document' => $page->document->aggregateId->value,
+                'dimension' => $page->target->hash,
+                'node' => $element->node->aggregateId->value,
+            ],
+        ];
+    }
+
+    /**
+     * What names a block. Containers are usually called after their type, so the names of what is inside tell blocks
+     * apart.
+     *
+     * @param list<Node> $inside
+     * @return array{icon: string, label: string, typeLabel: string, names: string, insideCount: int}
+     */
+    private function block(ContentRepository $contentRepository, Node $node, array $inside): array
+    {
+        $names = [];
+        foreach ($inside as $child) {
+            $label = $this->labels->node($child);
+            if ($label !== '' && $label !== $this->typeLabel($contentRepository, $child)) {
+                $names[$label] = true;
+            }
+        }
+        $names = array_keys($names);
+        $label = $this->labels->node($node);
+        $typeLabel = $this->typeLabel($contentRepository, $node);
+        return [
+            'icon' => $this->icon($contentRepository, $node),
+            'label' => $label,
+            'typeLabel' => $typeLabel === $label ? '' : $typeLabel,
+            'names' => implode(' · ', array_slice($names, 0, 3)) . (count($names) > 3 ? ' · …' : ''),
+            'insideCount' => count($inside),
         ];
     }
 
@@ -133,27 +209,8 @@ class Presenter
         $typeLabel = $this->labels->nodeType($nodeType);
         $icon = $this->icon($contentRepository, $element->node);
         $isDocument = $element->node->aggregateId->equals($page->document->aggregateId);
-        // the row of the page has its own button. A missing element can only be shown in the source language.
-        $editorArguments = $isDocument ? null : [
-            'node' => $this->nodeAddress(
-                $contentRepository,
-                $page,
-                $element->isMissing
-                    ? $contentRepository->projectionState(TranslationFinder::class)->source
-                    : $page->target,
-            ),
-            'block' => $element->node->aggregateId->value,
-        ];
-        if ($element->isMissing) {
-            $label = $this->labels->node($element->node);
-            return [[
-                'editorArguments' => $editorArguments,
-                'isMissing' => true,
-                'icon' => $icon,
-                'label' => $label,
-                'typeLabel' => $typeLabel === $label ? '' : $typeLabel,
-            ]];
-        }
+        // the row of the page has its own button
+        $editorArguments = $isDocument ? null : $this->editorArguments($contentRepository, $page, $element->node, $page->target);
         $nodeAggregateId = $element->node->aggregateId->value;
         return array_map(function (PropertyReport $property) use ($page, $element, $nodeType, $typeLabel, $icon, $nodeAggregateId, $isDocument, $editorArguments) {
             $label = $this->labels->property($nodeType, $property->name);
@@ -167,7 +224,6 @@ class Presenter
                 }
             }
             return [
-                'isMissing' => false,
                 'editorArguments' => $editorArguments,
                 'icon' => $icon,
                 'label' => $label,
@@ -191,6 +247,17 @@ class Presenter
     }
 
     /**
+     * @return array{node: string, block: string}
+     */
+    private function editorArguments(ContentRepository $contentRepository, PageReport $page, Node $node, DimensionSpacePoint $dimension): array
+    {
+        return [
+            'node' => $this->nodeAddress($contentRepository, $page, $dimension),
+            'block' => $node->aggregateId->value,
+        ];
+    }
+
+    /**
      * The editor can only be opened on a page
      */
     private function nodeAddress(ContentRepository $contentRepository, PageReport $page, DimensionSpacePoint $dimension): string
@@ -201,6 +268,11 @@ class Presenter
             $dimension,
             $page->document->aggregateId,
         )->toJson();
+    }
+
+    private function typeLabel(ContentRepository $contentRepository, Node $node): string
+    {
+        return $this->labels->nodeType($contentRepository->getNodeTypeManager()->getNodeType($node->nodeTypeName));
     }
 
     private function icon(ContentRepository $contentRepository, Node $node): string

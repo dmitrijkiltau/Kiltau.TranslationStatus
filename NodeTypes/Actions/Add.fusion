@@ -1,0 +1,16 @@
+##
+# Replaces the details of the page. The counts stay, as they are those of the live site.
+#
+Kiltau.TranslationStatus.TranslationStatusController.add = Neos.Fusion:Component {
+  i18n = ${I18n.id('').source('Main').package('Kiltau.TranslationStatus')}
+
+  renderer = afx`
+    <p>
+      <Kiltau.ModuleUi:Component.Message
+        text={props.i18n.id('add.' + result).translate()}
+        tone={result == 'done' ? 'success' : 'danger'}
+      />
+    </p>
+    <Kiltau.TranslationStatus:Component.Details details={details}/>
+  `
+}

@@ -1,5 +1,5 @@
 ##
-# The findings of one page, in the order of the page
+# The findings of one page: first the blocks that exist in one language only, then the values to compare
 #
 prototype(Kiltau.TranslationStatus:Component.Details) < prototype(Neos.Fusion:Component) {
   details = null
@@ -7,6 +7,18 @@ prototype(Kiltau.TranslationStatus:Component.Details) < prototype(Neos.Fusion:Co
   @private.i18n = ${I18n.id('').source('Main').package('Kiltau.TranslationStatus')}
 
   renderer = afx`
+    <Kiltau.TranslationStatus:Component.Blocks
+      @if={Array.length(props.details.missingBlocks) > 0}
+      heading={private.i18n.id('details.missingHeading').arguments([props.details.language]).translate()}
+      blocks={props.details.missingBlocks}
+      language={props.details.language}
+    />
+    <Kiltau.TranslationStatus:Component.Blocks
+      @if={Array.length(props.details.translationOnlyBlocks) > 0}
+      heading={private.i18n.id('details.translationOnlyHeading').arguments([props.details.sourceLanguage]).translate()}
+      blocks={props.details.translationOnlyBlocks}
+      language={props.details.language}
+    />
     <table @if={Array.length(props.details.rows) > 0} class="ui-table translation-findings">
       <thead>
         <tr>

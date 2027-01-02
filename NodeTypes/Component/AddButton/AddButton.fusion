@@ -1,0 +1,29 @@
+##
+# Adds a missing element to the translation in the personal workspace and reloads the details of the page
+#
+prototype(Kiltau.TranslationStatus:Component.AddButton) < prototype(Neos.Fusion:Component) {
+  language = ''
+  arguments = null
+
+  @private {
+    i18n = ${I18n.id('').source('Main').package('Kiltau.TranslationStatus')}
+    addUri = Neos.Fusion:ActionUri {
+      action = 'add'
+      format = 'htmx'
+      arguments = ${props.arguments}
+    }
+  }
+
+  renderer = afx`
+    <Kiltau.ModuleUi:Component.Button
+      label={private.i18n.id('add.one').translate()}
+      icon="plus"
+      isSmall={true}
+      attributes.title={String.htmlSpecialChars(private.i18n.id('add.oneTitle').arguments([props.language]).translate())}
+      attributes.hx-post={private.addUri}
+      attributes.hx-target="closest .ui-details"
+      attributes.hx-swap="innerHTML"
+      attributes.hx-disabled-elt="this"
+    />
+  `
+}

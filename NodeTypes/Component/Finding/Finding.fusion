@@ -1,5 +1,5 @@
 ##
-# A missing element, or a property whose translation needs attention
+# A property whose translation needs attention
 #
 prototype(Kiltau.TranslationStatus:Component.Finding) < prototype(Neos.Fusion:Component) {
   row = null
@@ -9,67 +9,43 @@ prototype(Kiltau.TranslationStatus:Component.Finding) < prototype(Neos.Fusion:Co
   @private {
     i18n = ${I18n.id('').source('Main').package('Kiltau.TranslationStatus')}
     empty = ${'<span class="ui-subtle">' + I18n.translate('details.empty', null, [], 'Main', 'Kiltau.TranslationStatus') + '</span>'}
-    what = Neos.Fusion:Component {
-      row = ${props.row}
-      renderer = afx`
-        <th scope="row">
-          <Kiltau.ModuleUi:Component.Icon icon={props.row.icon}/>
-          <span>{String.htmlSpecialChars(props.row.label)}</span>
-          <span @if={props.row.typeLabel} class="ui-subtle">{String.htmlSpecialChars(props.row.typeLabel)}</span>
-        </th>
-      `
-    }
   }
 
-  renderer = Neos.Fusion:Case {
-    missing {
-      condition = ${props.row.isMissing}
-      renderer = afx`
-        <tr class="translation-finding translation-finding--missingElement">
-          {private.what}
-          <td colspan="2">
-            <Kiltau.ModuleUi:Component.Message text={private.i18n.id('details.missing').arguments([props.language]).translate()} tone="danger"/>
-          </td>
-          <td class="ui-table__actions"><Kiltau.TranslationStatus:Component.OpenBlockButton row={props.row}/></td>
-        </tr>
-      `
-    }
-
-    property {
-      condition = true
-      renderer = afx`
-        <tr class={'translation-finding translation-finding--' + props.row.status}>
-          {private.what}
-          <td data-label={String.htmlSpecialChars(props.sourceLanguage)}>
-            {props.row.source || private.empty}
-            <div @if={props.row.before != null} class="translation-before">
-              <Kiltau.ModuleUi:Component.Message text={private.i18n.id('details.before').translate()} tone="warning"/>
-              {' '}
-              {props.row.before || private.empty}
-            </div>
-            <div @if={props.row.isFormattingOnly}>
-              <Kiltau.ModuleUi:Component.Message text={private.i18n.id('details.formattingOnly').translate()} tone="warning"/>
-            </div>
-          </td>
-          <td data-label={String.htmlSpecialChars(props.language)}>
-            <Kiltau.ModuleUi:Component.Message
-              @if={props.row.target == null}
-              text={private.i18n.id('details.same').arguments([props.sourceLanguage]).translate()}
-              tone="info"
-            />
-            {props.row.target == null ? '' : (props.row.target || private.empty)}
-          </td>
-          <td class="ui-table__actions">
-            <Kiltau.TranslationStatus:Component.OpenBlockButton row={props.row}/>
-            <Kiltau.TranslationStatus:Component.ConfirmButton
-              @if={props.row.confirmArguments}
-              label={private.i18n.id('confirm.one').translate()}
-              title={private.i18n.id('confirm.oneTitle').translate()}
-              arguments={props.row.confirmArguments}
-            />
-          </td>
-        </tr>
-      `
-    }
-  }
+  renderer = afx`
+    <tr class={'translation-finding translation-finding--' + props.row.status}>
+      <th scope="row">
+        <Kiltau.ModuleUi:Component.Icon icon={props.row.icon}/>
+        <span>{String.htmlSpecialChars(props.row.label)}</span>
+        <span @if={props.row.typeLabel} class="ui-subtle">{String.htmlSpecialChars(props.row.typeLabel)}</span>
+      </th>
+      <td data-label={String.htmlSpecialChars(props.sourceLanguage)}>
+        {props.row.source || private.empty}
+        <div @if={props.row.before != null} class="translation-before">
+          <Kiltau.ModuleUi:Component.Message text={private.i18n.id('details.before').translate()} tone="warning"/>
+          {' '}
+          {props.row.before || private.empty}
+        </div>
+        <div @if={props.row.isFormattingOnly}>
+          <Kiltau.ModuleUi:Component.Message text={private.i18n.id('details.formattingOnly').translate()} tone="warning"/>
+        </div>
+      </td>
+      <td data-label={String.htmlSpecialChars(props.language)}>
+        <Kiltau.ModuleUi:Component.Message
+          @if={props.row.target == null}
+          text={private.i18n.id('details.same').arguments([props.sourceLanguage]).translate()}
+          tone="info"
+        />
+        {props.row.target == null ? '' : (props.row.target || private.empty)}
+      </td>
+      <td class="ui-table__actions">
+        <Kiltau.TranslationStatus:Component.OpenBlockButton row={props.row}/>
+        <Kiltau.TranslationStatus:Component.ConfirmButton
+          @if={props.row.confirmArguments}
+          label={private.i18n.id('confirm.one').translate()}
+          title={private.i18n.id('confirm.oneTitle').translate()}
+          arguments={props.row.confirmArguments}
+        />
+      </td>
+    </tr>
+  `
 }

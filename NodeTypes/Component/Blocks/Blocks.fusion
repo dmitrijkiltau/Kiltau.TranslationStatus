@@ -1,0 +1,21 @@
+##
+# Blocks that exist in one language only. The heading says which, so the rows do not have to.
+#
+prototype(Kiltau.TranslationStatus:Component.Blocks) < prototype(Neos.Fusion:Component) {
+  heading = ''
+  blocks = ${[]}
+  language = ''
+
+  renderer = afx`
+    <section class="translation-blocks">
+      <h3>{String.htmlSpecialChars(props.heading)}</h3>
+      <table class="ui-table">
+        <tbody>
+          <Neos.Fusion:Loop items={props.blocks} itemName="block">
+            <Kiltau.TranslationStatus:Component.Block block={block} language={props.language}/>
+          </Neos.Fusion:Loop>
+        </tbody>
+      </table>
+    </section>
+  `
+}

@@ -8,6 +8,7 @@ use Kiltau\TranslationStatus\Domain\PageReport;
 use Kiltau\TranslationStatus\Domain\Status;
 use Kiltau\TranslationStatus\Domain\StatusRules;
 use Kiltau\TranslationStatus\Service\Confirmations;
+use Kiltau\TranslationStatus\Service\ElementAdder;
 use Kiltau\TranslationStatus\Service\Labels;
 use Kiltau\TranslationStatus\Service\Presenter;
 use Kiltau\TranslationStatus\Service\TranslationScanner;
@@ -22,7 +23,8 @@ use Neos\Neos\Domain\Service\UserService;
 use Neos\Neos\FrontendRouting\SiteDetection\SiteDetectionResult;
 
 /**
- * Shows which translations need attention. The only thing it writes are confirmations.
+ * Shows which translations need attention. It writes confirmations, and missing elements into the personal
+ * workspace of the current user, never into live.
  */
 #[Flow\Scope('singleton')]
 class TranslationStatusController extends AbstractModuleController
@@ -46,6 +48,9 @@ class TranslationStatusController extends AbstractModuleController
 
     #[Flow\Inject]
     protected UserService $userService;
+
+    #[Flow\Inject]
+    protected ElementAdder $elementAdder;
 
     public function indexAction(?string $status = null, ?string $dimension = null): void
     {
@@ -93,7 +98,23 @@ class TranslationStatusController extends AbstractModuleController
         $contentRepository = $this->contentRepository();
         $page = $this->scanPage($contentRepository, $document, $dimension);
         $this->view->assignMultiple([
-            'details' => $this->presenter->details($contentRepository, $page),
+            'details' => $this->details($contentRepository, $page),
+        ]);
+    }
+
+    /**
+     * Adds a missing element, with everything inside it, to the translation in the personal workspace of the current
+     * user. Loaded by htmx in place of the details.
+     */
+    public function addAction(string $document, string $dimension, string $node): void
+    {
+        $this->requirePost();
+        $contentRepository = $this->contentRepository();
+        $page = $this->scanPage($contentRepository, $document, $dimension);
+
+        $this->view->assignMultiple([
+            'result' => $this->elementAdder->add($contentRepository, $page, $node),
+            'details' => $this->details($contentRepository, $page),
         ]);
     }
 
@@ -104,10 +125,7 @@ class TranslationStatusController extends AbstractModuleController
      */
     public function confirmAction(string $document, string $dimension, string $seen, ?string $node = null, ?string $property = null): void
     {
-        // Flow protects only unsafe methods against CSRF
-        if ($this->request->getHttpRequest()->getMethod() !== 'POST') {
-            $this->throwStatus(405);
-        }
+        $this->requirePost();
         $contentRepository = $this->contentRepository();
         $page = $this->scanPage($contentRepository, $document, $dimension);
         // only what the user may edit is listed here
@@ -137,9 +155,27 @@ class TranslationStatusController extends AbstractModuleController
 
         $this->view->assignMultiple([
             'result' => $result,
-            'details' => $this->presenter->details($contentRepository, $page),
+            'details' => $this->details($contentRepository, $page),
             'page' => $this->presenter->page($contentRepository, $page),
         ]);
+    }
+
+    /**
+     * @return array<string,mixed>
+     */
+    private function details(ContentRepository $contentRepository, PageReport $page): array
+    {
+        return $this->presenter->details($contentRepository, $page, $this->elementAdder->added($contentRepository, $page));
+    }
+
+    /**
+     * Flow protects only unsafe methods against CSRF
+     */
+    private function requirePost(): void
+    {
+        if ($this->request->getHttpRequest()->getMethod() !== 'POST') {
+            $this->throwStatus(405);
+        }
     }
 
     private function scanPage(ContentRepository $contentRepository, string $document, string $dimension): PageReport
